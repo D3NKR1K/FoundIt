@@ -23,6 +23,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "notifications")
 @Getter
+@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Builder
