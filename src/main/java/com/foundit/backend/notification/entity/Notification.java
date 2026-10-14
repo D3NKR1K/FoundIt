@@ -1,6 +1,6 @@
 package com.foundit.backend.notification.entity;
 
-import com.foundit.backend.matching.Match;
+import com.foundit.backend.mathing.entity.Match;
 import com.foundit.backend.user.entity.User;
 
 import jakarta.persistence.Column;
@@ -20,7 +20,7 @@ import lombok.NoArgsConstructor;
 
 import org.hibernate.annotations.CreationTimestamp;
 
-import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Entity
@@ -51,5 +51,5 @@ public class Notification {
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false, columnDefinition = "timestamptz")
-    private Instant createdAt;
+    private OffsetDateTime createdAt;
 }
