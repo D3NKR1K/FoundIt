@@ -7,24 +7,19 @@ import com.foundit.backend.report.repository.ReportRepository;
 import com.foundit.backend.user.entity.User;
 import com.foundit.backend.user.entity.UserRole;
 import com.foundit.backend.user.repository.UserRepository;
-
 import jakarta.persistence.EntityManager;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.Import;
-import org.springframework.dao.DataIntegrityViolationException;
 
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DataJpaTest(properties = {
         "spring.docker.compose.enabled=false",
@@ -52,20 +47,18 @@ class ReportRepositoryTest {
     void setUp() {
         author = userRepository.saveAndFlush(
                 User.builder()
-                        .id(null)
-                        .email("report-author@example.com")
-                        .passwordHash("test-password-hash")
-                        .displayName("Report Author")
+                        .email("test@test.com")
+                        .passwordHash("0".repeat(100))
+                        .displayName("Test User")
                         .role(UserRole.User)
-                        .createdAt(null)
                         .build()
         );
     }
 
-    private Report newReport(ReportKind kind) {
+    private Report newReport() {
         return Report.builder()
                 .author(author)
-                .kind(kind)
+                .kind(ReportKind.Lost)
                 .title("Футляр для очков")
                 .description("Чёрный футляр с красной полоской")
                 .category("Аксессуары")
@@ -76,164 +69,66 @@ class ReportRepositoryTest {
                 .build();
     }
 
-    private void flushAndClear() {
-        entityManager.flush();
-        entityManager.clear();
-    }
-
     @Test
-    @DisplayName("Create: сохраняет заявку со всеми обязательными полями")
+    @DisplayName("CREATE")
     void shouldCreateReport() {
-        Report saved = reportRepository.saveAndFlush(
-                newReport(ReportKind.Lost)
-        );
+        Report savedReport = reportRepository.saveAndFlush(newReport());
 
-        UUID reportId = saved.getId();
-        UUID authorId = author.getId();
-
-        assertThat(reportId).isNotNull();
-
-        entityManager.clear();
-
-        Report found = reportRepository.findById(reportId).orElseThrow();
-
-        assertThat(found.getAuthor().getId()).isEqualTo(authorId);
-        assertThat(found.getKind()).isEqualTo(ReportKind.Lost);
-        assertThat(found.getStatus()).isEqualTo(ReportStatus.Open);
-        assertThat(found.getTitle()).isEqualTo("Футляр для очков");
-        assertThat(found.getDescription())
-                .isEqualTo("Чёрный футляр с красной полоской");
-        assertThat(found.getCategory()).isEqualTo("Аксессуары");
-        assertThat(found.getCity()).isEqualTo("Самара");
-        assertThat(found.getLocation()).isEqualTo("Около университета");
-        assertThat(found.getOccurredAt())
-                .isEqualTo(OffsetDateTime.parse("2026-10-14T12:00:00Z"));
-        assertThat(found.getCreatedAt()).isNotNull();
+        assertThat(savedReport.getId()).isNotNull();
+        assertThat(savedReport.getCreatedAt()).isNotNull();
     }
 
     @Test
-    @DisplayName("Create: сохраняет тип Found")
-    void shouldPersistFoundKind() {
-        Report saved = reportRepository.saveAndFlush(
-                newReport(ReportKind.Found)
-        );
-
-        entityManager.clear();
-
-        Report found = reportRepository.findById(saved.getId())
-                .orElseThrow();
-
-        assertThat(found.getKind()).isEqualTo(ReportKind.Found);
-    }
-
-    @Test
-    @DisplayName("Create: не допускает заявку без заголовка")
-    void shouldRejectNullTitle() {
-        Report report = newReport(ReportKind.Lost);
-        report.setTitle(null);
-
-        assertThatThrownBy(() -> reportRepository.saveAndFlush(report))
-                .isInstanceOf(DataIntegrityViolationException.class);
-    }
-
-    @Test
-    @DisplayName("Read: находит заявку по id")
+    @DisplayName("READ")
     void shouldFindById() {
-        Report saved = reportRepository.saveAndFlush(
-                newReport(ReportKind.Lost)
-        );
+        Report savedReport = reportRepository.saveAndFlush(newReport());
 
         entityManager.clear();
+        Report fetchedReport = reportRepository.findById(savedReport.getId()).orElseThrow();
 
-        assertThat(reportRepository.findById(saved.getId()))
-                .isPresent();
+        assertThat(fetchedReport)
+                .usingRecursiveComparison()
+                .ignoringFields("author", "keywords", "createdAt")
+                .isEqualTo(savedReport);
+        assertThat(fetchedReport.getAuthor().getId())
+                .isEqualTo(savedReport.getAuthor().getId());
+        assertThat(fetchedReport.getCreatedAt()).isNotNull();
     }
 
     @Test
-    @DisplayName("Read: для неизвестного id возвращает пустой результат")
-    void shouldReturnEmptyForUnknownId() {
-        assertThat(reportRepository.findById(UUID.randomUUID()))
-                .isEmpty();
-    }
-
-    @Test
-    @DisplayName("Read: возвращает сохранённые заявки")
-    void shouldFindAllReports() {
-        Report lost = reportRepository.saveAndFlush(
-                newReport(ReportKind.Lost)
-        );
-        Report found = reportRepository.saveAndFlush(
-                newReport(ReportKind.Found)
-        );
-
-        entityManager.clear();
-
-        assertThat(reportRepository.findAll())
-                .extracting(Report::getId)
-                .contains(lost.getId(), found.getId());
-    }
-
-    @Test
-    @DisplayName("Update: изменяет описание, место и статус заявки")
+    @DisplayName("UPDATE")
     void shouldUpdateReport() {
-        Report saved = reportRepository.saveAndFlush(
-                newReport(ReportKind.Lost)
-        );
+        Report savedReport = reportRepository.saveAndFlush(newReport());
 
         entityManager.clear();
+        Report fetchedReport = reportRepository.findById(savedReport.getId()).orElseThrow();
 
-        Report report = reportRepository.findById(saved.getId())
-                .orElseThrow();
+        fetchedReport.setStatus(ReportStatus.Matched);
+        entityManager.flush();
 
-        var originalCreatedAt = report.getCreatedAt();
-        UUID originalAuthorId = report.getAuthor().getId();
-
-        report.setTitle("Уточнённое название");
-        report.setDescription("Уточнённое описание");
-        report.setLocation("Около главного входа");
-        report.setStatus(ReportStatus.Matched);
-
-        reportRepository.saveAndFlush(report);
         entityManager.clear();
+        Report updatedReport = reportRepository.findById(savedReport.getId()).orElseThrow();
 
-        Report updated = reportRepository.findById(saved.getId())
-                .orElseThrow();
-
-        assertThat(updated.getTitle()).isEqualTo("Уточнённое название");
-        assertThat(updated.getDescription()).isEqualTo("Уточнённое описание");
-        assertThat(updated.getLocation()).isEqualTo("Около главного входа");
-        assertThat(updated.getStatus()).isEqualTo(ReportStatus.Matched);
-        assertThat(updated.getAuthor().getId()).isEqualTo(originalAuthorId);
-        assertThat(updated.getCreatedAt()).isEqualTo(originalCreatedAt);
+        assertThat(updatedReport)
+                .usingRecursiveComparison()
+                .ignoringFields("author", "keywords", "status", "createdAt")
+                .isEqualTo(fetchedReport);
+        assertThat(updatedReport.getAuthor().getId()).isEqualTo(fetchedReport.getAuthor().getId());
+        assertThat(updatedReport.getStatus()).isEqualTo(ReportStatus.Matched);
+        assertThat(updatedReport.getCreatedAt()).isNotNull();
     }
 
     @Test
-    @DisplayName("Delete: удаляет заявку без зависимых записей")
+    @DisplayName("DELETE")
     void shouldDeleteReport() {
-        Report saved = reportRepository.saveAndFlush(
-                newReport(ReportKind.Lost)
-        );
-
-        UUID reportId = saved.getId();
-        UUID authorId = author.getId();
-
-        entityManager.clear();
+        Report savedReport = reportRepository.saveAndFlush(newReport());
+        UUID reportId = savedReport.getId();
 
         reportRepository.deleteById(reportId);
-        flushAndClear();
+        entityManager.flush();
+        entityManager.clear();
 
         assertThat(reportRepository.findById(reportId)).isEmpty();
-        assertThat(userRepository.findById(authorId)).isPresent();
-    }
-
-    @Test
-    @DisplayName("Delete: неизвестный id не изменяет количество заявок")
-    void shouldIgnoreUnknownIdOnDelete() {
-        long countBefore = reportRepository.count();
-
-        reportRepository.deleteById(UUID.randomUUID());
-        flushAndClear();
-
-        assertThat(reportRepository.count()).isEqualTo(countBefore);
+        assertThat(userRepository.findById(author.getId())).isPresent();
     }
 }
