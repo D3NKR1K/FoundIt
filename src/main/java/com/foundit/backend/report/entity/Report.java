@@ -3,6 +3,9 @@ package com.foundit.backend.report.entity;
 import com.foundit.backend.keyword.entity.Keyword;
 import com.foundit.backend.user.entity.User;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -14,16 +17,14 @@ import java.util.Set;
 import java.util.UUID;
 
 @Entity
-@Table(name="reports")
+@Table(name = "reports")
 @Getter
-@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Builder
 public class Report {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -35,31 +36,46 @@ public class Report {
     @Column(name = "kind", nullable = false, columnDefinition = "report_kind")
     private ReportKind kind;
 
-    @Column(name = "title", nullable = false, length = 50)
+    @Setter
+    @NotBlank
+    @Size(max = 50)
+    @Column(nullable = false, length = 50)
     private String title;
 
-    @Column(name = "description", nullable = false, columnDefinition = "text")
+    @Setter
+    @Column(nullable = false, columnDefinition = "text")
     private String description;
 
-    @Column(name = "category", nullable = false, length = 50)
+    @Setter
+    @NotBlank
+    @Size(max = 50)
+    @Column(nullable = false, length = 50)
     private String category;
 
-    @Column(name = "city", nullable = false, length = 120)
+    @Setter
+    @NotBlank
+    @Size(max = 120)
+    @Column(nullable = false, length = 120)
     private String city;
 
-    @Column(name = "location", nullable = false)
+    @Setter
+    @NotBlank
+    @Size(max = 255)
+    @Column(nullable = false)
     private String location;
 
-    @Column(name = "occurred_at", nullable = false)
+    @NotNull
+    @Column(nullable = false)
     private OffsetDateTime occurredAt;
 
+    @Setter
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(name = "status", nullable = false, columnDefinition = "report_status")
+    @Column(nullable = false, columnDefinition = "report_status")
     private ReportStatus status;
 
     @CreationTimestamp
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
     @ManyToMany(fetch = FetchType.LAZY)
