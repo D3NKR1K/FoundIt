@@ -1,4 +1,4 @@
-package com.foundit.backend.keyword;
+package com.foundit.backend.keyword.entity;
 
 import jakarta.persistence.*;
 import lombok.*;

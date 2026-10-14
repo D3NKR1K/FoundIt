@@ -1,4 +1,4 @@
-package com.foundit.backend.mathing;
+package com.foundit.backend.mathing.repository;
 
 public enum MatchStatus {
     PENDING,

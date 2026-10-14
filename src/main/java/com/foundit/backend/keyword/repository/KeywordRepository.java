@@ -1,5 +1,6 @@
-package com.foundit.backend.keyword;
+package com.foundit.backend.keyword.repository;
 
+import com.foundit.backend.keyword.entity.Keyword;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.UUID;

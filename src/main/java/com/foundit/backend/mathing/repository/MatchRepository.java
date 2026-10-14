@@ -1,5 +1,6 @@
-package com.foundit.backend.mathing;
+package com.foundit.backend.mathing.repository;
 
+import com.foundit.backend.mathing.entity.Match;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.UUID;
