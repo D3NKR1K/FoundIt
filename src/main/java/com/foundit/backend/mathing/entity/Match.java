@@ -1,6 +1,5 @@
 package com.foundit.backend.mathing.entity;
 
-import com.foundit.backend.mathing.repository.MatchStatus;
 import com.foundit.backend.report.entity.Report;
 import com.foundit.backend.user.entity.User;
 import jakarta.persistence.*;
