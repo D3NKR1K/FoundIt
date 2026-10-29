@@ -1,0 +1,51 @@
+package com.foundit.backend.keyword.service;
+
+import com.foundit.backend.keyword.dto.KeywordResponseDto;
+import com.foundit.backend.keyword.entity.Keyword;
+import com.foundit.backend.keyword.repository.KeywordRepository;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class KeywordService {
+
+    private final KeywordRepository keywordRepository;
+
+    public List<KeywordResponseDto> findAll() {
+        return keywordRepository.findAllByOrderByNameAsc().stream()
+                .map(KeywordResponseDto::from)
+                .toList();
+    }
+
+    @Transactional
+    public KeywordResponseDto create(String name) {
+        if (keywordRepository.existsByName(name)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Keyword already exists");
+        }
+
+        Keyword keyword = Keyword.builder()
+                .name(name)
+                .build();
+        keywordRepository.save(keyword);
+        return new KeywordResponseDto(keyword.getId(), keyword.getName());
+    }
+
+    @Transactional
+    public void delete(UUID id) {
+        Keyword keyword = keywordRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Keyword not found"));
+
+        if (keywordRepository.isUsed(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Keyword is used in reports");
+        }
+
+        keywordRepository.delete(keyword);
+    }
+}
