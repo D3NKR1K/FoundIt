@@ -1,9 +1,6 @@
 package com.foundit.backend.user.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -28,21 +25,14 @@ public class User implements UserDetails {
     private UUID id;
 
     @Setter
-    @Email
-    @NotBlank
-    @Size(max = 255)
     @Column(nullable = false, unique = true)
     private String email;
 
     @Setter
-    @NotBlank
-    @Size(max = 100)
     @Column(nullable = false, length = 100)
     private String passwordHash;
 
     @Setter
-    @NotBlank
-    @Size(max = 100)
     @Column(nullable = false, length = 100)
     private String displayName;
 
