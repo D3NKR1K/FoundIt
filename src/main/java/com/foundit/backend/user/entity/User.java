@@ -37,10 +37,11 @@ public class User implements UserDetails {
     private String displayName;
 
     @Setter
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false, columnDefinition = "user_role")
-    private UserRole role;
+    private UserRole role = UserRole.User;
 
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
