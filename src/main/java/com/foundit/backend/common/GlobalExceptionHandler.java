@@ -3,6 +3,7 @@ package com.foundit.backend.common;
 import com.foundit.backend.auth.exception.EmailAlreadyExistsException;
 import com.foundit.backend.auth.exception.InvalidCredentialsException;
 import com.foundit.backend.auth.exception.InvalidTokenException;
+import com.foundit.backend.exception.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -133,6 +134,71 @@ public class GlobalExceptionHandler {
         return buildError(
                 HttpStatus.UNAUTHORIZED,
                 "Unauthorized",
+                e.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ErrorResponse> handleConflict(
+            ConflictException e,
+            WebRequest request
+    ) {
+        return buildError(
+                HttpStatus.CONFLICT,
+                "Conflict",
+                e.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ErrorResponse> handleForbidden(
+            ForbiddenException e,
+            WebRequest request
+    ) {
+        return buildError(
+                HttpStatus.FORBIDDEN,
+                "Forbidden",
+                e.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNotFound(
+            NotFoundException e,
+            WebRequest request
+    ) {
+        return buildError(
+                HttpStatus.NOT_FOUND,
+                "Not found",
+                e.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(WrongStatusException.class)
+    public ResponseEntity<ErrorResponse> handleWrongStatus(
+            WrongStatusException e,
+            WebRequest request
+    ) {
+        return buildError(
+                HttpStatus.BAD_REQUEST,
+                "Bad request",
+                e.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(InvalidQueryParameterException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidQueryParameter(
+            InvalidQueryParameterException e,
+            WebRequest request
+    ) {
+        return buildError(
+                HttpStatus.BAD_REQUEST,
+                "Bad Request",
                 e.getMessage(),
                 request
         );

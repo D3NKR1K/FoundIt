@@ -1,5 +1,6 @@
 package com.foundit.backend.keyword.service;
 
+import com.foundit.backend.exception.NotFoundException;
 import com.foundit.backend.keyword.dto.KeywordResponseDto;
 import com.foundit.backend.keyword.entity.Keyword;
 import com.foundit.backend.keyword.repository.KeywordRepository;
@@ -9,8 +10,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -47,5 +51,18 @@ public class KeywordService {
         }
 
         keywordRepository.delete(keyword);
+    }
+
+    @Transactional
+    public Set<Keyword> resolveKeywords(Collection<String> names) {
+        if (names == null || names.isEmpty()) return Set.of();
+        return names.stream()
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .map(String::toLowerCase)
+                .distinct()
+                .map(name -> keywordRepository.findByName(name)
+                        .orElseThrow(() -> new NotFoundException("Ключевое слово " + name + " не найдено")))
+                .collect(Collectors.toSet());
     }
 }

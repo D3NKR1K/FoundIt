@@ -64,6 +64,7 @@ public class Report {
     @Column(nullable = false)
     private String location;
 
+    @Setter
     @NotNull
     @Column(nullable = false)
     private OffsetDateTime occurredAt;
