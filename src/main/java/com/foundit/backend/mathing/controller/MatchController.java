@@ -1,0 +1,45 @@
+package com.foundit.backend.mathing.controller;
+
+import com.foundit.backend.mathing.dto.MatchResponseDto;
+import com.foundit.backend.mathing.dto.UpdateMatchStatusRequestDto;
+import com.foundit.backend.mathing.entity.MatchStatus;
+import com.foundit.backend.mathing.service.MatchService;
+import com.foundit.backend.user.entity.User;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/matches")
+@RequiredArgsConstructor
+@PreAuthorize("hasRole('Moderator')")
+public class MatchController {
+
+    private final MatchService matchService;
+
+    @GetMapping
+    public List<MatchResponseDto> getAll(
+            @RequestParam(required = false) MatchStatus status,
+            @RequestParam(required = false) Integer minScore,
+            @RequestParam(required = false) String category) {
+        return matchService.findAll(status, minScore, category);
+    }
+
+    @GetMapping("/{id}")
+    public MatchResponseDto getById(@PathVariable UUID id) {
+        return matchService.findById(id);
+    }
+
+    @PatchMapping("/{id}/status")
+    public MatchResponseDto updateStatus(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateMatchStatusRequestDto request,
+            @AuthenticationPrincipal User moderator) {
+        return matchService.updateStatus(id, request.status(), moderator.getId());
+    }
+}
