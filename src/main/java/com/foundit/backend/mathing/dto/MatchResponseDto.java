@@ -1,0 +1,31 @@
+package com.foundit.backend.mathing.dto;
+
+import com.foundit.backend.mathing.entity.Match;
+import com.foundit.backend.mathing.entity.MatchStatus;
+
+import java.time.OffsetDateTime;
+import java.util.UUID;
+
+public record MatchResponseDto(
+        UUID id,
+        Integer score,
+        MatchStatus status,
+        OffsetDateTime createdAt,
+        OffsetDateTime reviewedAt,
+        UUID reviewedById,
+        ReportBriefDto lostReport,
+        ReportBriefDto foundReport
+) {
+    public static MatchResponseDto from(Match match) {
+        return new MatchResponseDto(
+                match.getId(),
+                match.getScore(),
+                match.getStatus(),
+                match.getCreatedAt(),
+                match.getReviewedAt(),
+                match.getReviewedBy() == null ? null : match.getReviewedBy().getId(),
+                ReportBriefDto.from(match.getLostReport()),
+                ReportBriefDto.from(match.getFoundReport())
+        );
+    }
+}
