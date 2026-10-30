@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/matches")
+@RequestMapping("/api/v1/matches")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('Moderator')")
 public class MatchController {
