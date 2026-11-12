@@ -5,6 +5,7 @@ import com.foundit.backend.matching.entity.Match;
 import com.foundit.backend.matching.entity.MatchStatus;
 import com.foundit.backend.matching.repository.MatchRepository;
 import com.foundit.backend.matching.specification.MatchSpecifications;
+import com.foundit.backend.notification.service.NotificationService;
 import com.foundit.backend.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
@@ -23,6 +24,7 @@ public class MatchService {
 
     private final MatchRepository matchRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     public List<MatchResponseDto> findAll(
             MatchStatus status, Integer minScore, String category) {
@@ -56,6 +58,10 @@ public class MatchService {
         match.setStatus(newStatus);
         match.setReviewedBy(userRepository.getReferenceById(moderatorId));
         match.setReviewedAt(OffsetDateTime.now());
+
+        if (newStatus == MatchStatus.Confirmed) {
+            notificationService.createMatchNotification(match);
+        }
 
         return MatchResponseDto.from(match);
     }
