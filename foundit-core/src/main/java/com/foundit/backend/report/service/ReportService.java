@@ -31,7 +31,9 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -61,7 +63,7 @@ public class ReportService {
                 .keywords(keywordService.resolveKeywords(request.keywords()))
                 .build();
 
-        Report savedReport = reportRepository.save(report);
+            Report savedReport = reportRepository.save(report);
         log.info("Заявка успешно сохранена. Report ID: {}", savedReport.getId());
 
         ReportKind oppositeKind = (report.getKind() == ReportKind.Lost)
@@ -78,6 +80,8 @@ public class ReportService {
                 candidates.size(), oppositeKind, report.getCategory(), report.getCity());
 
         if (!candidates.isEmpty()) {
+            Map<UUID, Report> candidateMap = candidates.stream().collect(Collectors.toMap(Report::getId, c -> c));
+
             com.foundit.backend.matching.grpc.Report.Builder sourceBuilder = com.foundit.backend.matching.grpc.Report.newBuilder()
                     .setId(savedReport.getId().toString())
                     .setKind(mapToProtoKind(savedReport.getKind()))
@@ -119,14 +123,18 @@ public class ReportService {
             log.info("gRPC матчинг вернул {} совпадений для Report ID: {}", matches.size(), savedReport.getId());
 
             for (MatchResult result : matches) {
-                Report candidateReport = reportRepository.findById(UUID.fromString(result.getCandidateReportId()))
-                        .orElseThrow(() -> {
-                            log.error("Кандидат из gRPC не найден в БД. Candidate ID: {}", result.getCandidateReportId());
-                            return new NotFoundException("Заявка кандидата не найдена");
-                        });
+                UUID candidateId = UUID.fromString(result.getCandidateReportId());
 
-                Report lostReport = report.getKind() == ReportKind.Lost ? report : candidateReport;
-                Report foundReport = report.getKind() == ReportKind.Found ? report : candidateReport;
+                Report candidateReport = candidateMap.get(candidateId);
+
+//                Report candidateReport = reportRepository.findById(UUID.fromString(result.getCandidateReportId()))
+//                        .orElseThrow(() -> {
+//                            log.error("Кандидат из gRPC не найден в БД. Candidate ID: {}", result.getCandidateReportId());
+//                            return new NotFoundException("Заявка кандидата не найдена");
+//                        });
+
+                Report lostReport = savedReport.getKind() == ReportKind.Lost ? savedReport : candidateReport;
+                Report foundReport = savedReport.getKind() == ReportKind.Found ? savedReport : candidateReport;
 
                 Match match = Match.builder()
                         .lostReport(lostReport)
@@ -136,7 +144,7 @@ public class ReportService {
                         .build();
 
                 matchRepository.save(match);
-                log.debug("Создан матч. LostReport ID: {}, FoundReport ID: {}, Score: {}",
+                log.debug("Создано совпадение. LostReport ID: {}, FoundReport ID: {}, Score: {}",
                         lostReport.getId(), foundReport.getId(), result.getScore());
             }
         } else {
