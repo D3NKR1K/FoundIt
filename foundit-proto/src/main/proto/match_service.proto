@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.foundit.backend.matching.grpc";
+option java_outer_classname = "MatchServiceProto";
+
+package match;
+
+import "google/protobuf/timestamp.proto";
+
+service MatchService {
+  rpc MatchReports (MatchRequest) returns (MatchResponse);
+}
+
+enum ReportKind {
+  UNKNOWN = 0;
+  LOST = 1;
+  FOUND = 2;
+}
+
+message Report {
+  string id = 1;
+  ReportKind kind = 2;
+  string title = 3;
+  string description = 4;
+  string location = 5;
+  google.protobuf.Timestamp occurred_at = 6;
+  repeated string keywords = 7;
+}
+
+message MatchRequest {
+  Report source_report = 1;
+  repeated Report candidate_reports = 2;
+}
+
+message MatchResult {
+  string candidate_report_id = 1;
+  int32 score = 2;
+}
+
+message MatchResponse {
+  repeated MatchResult results = 1;
+}
