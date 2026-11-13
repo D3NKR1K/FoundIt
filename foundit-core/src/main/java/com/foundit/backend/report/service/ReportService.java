@@ -70,10 +70,12 @@ public class ReportService {
                 ? ReportKind.Found
                 : ReportKind.Lost;
 
-        List<Report> candidates = reportRepository.findAllByKindAndCategoryAndCity(
+        List<Report> candidates = reportRepository.findMatchCandidates(
                 oppositeKind,
                 report.getCategory(),
-                report.getCity()
+                report.getCity(),
+                ReportStatus.Open,
+                currentUser.getId()
         );
 
         log.debug("Найдено {} кандидатов для матчинга (Kind: {}, Category: '{}', City: '{}')",
