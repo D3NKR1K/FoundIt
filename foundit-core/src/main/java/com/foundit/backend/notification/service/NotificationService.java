@@ -27,6 +27,28 @@ public class NotificationService {
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
 
+    private void send(User recipient, Match match, String message) {
+        notificationRepository.save(Notification.builder()
+                .recipient(recipient).match(match).message(message).build());
+        log.info("Уведомление для User ID {} по матчу {}", recipient.getId(), match.getId());
+    }
+
+    @Transactional
+    public void createClosureRequestedNotification(Match match, User recipient, User initiator) {
+        send(recipient, match, String.format(
+                "%s подтвердил(а) передачу вещи. Подтвердите закрытие заявки, если всё прошло успешно.",
+                initiator.getUsername()));
+    }
+
+    @Transactional
+    public void createClosureCompletedNotification(Match match) {
+        String msg = "Обе стороны подтвердили передачу вещи. Заявки закрыты.";
+        User lost = match.getLostReport().getAuthor();
+        User found = match.getFoundReport().getAuthor();
+        send(lost, match, msg);
+        if (!lost.getId().equals(found.getId())) send(found, match, msg);
+    }
+
     @Transactional
     public void createMatchNotification(Match match) {
         User lostUser = match.getLostReport().getAuthor();
