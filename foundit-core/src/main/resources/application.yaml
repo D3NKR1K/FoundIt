@@ -20,5 +20,5 @@ spring:
 
 jwt:
   secret: dev-ultra-mega-super-puper-hyper-secret
-  access-token-expiration: 900000        # 15 минут
+  access-token-expiration: 9000000        # 150 минут
   refresh-token-expiration: 604800000    # 7 дней
