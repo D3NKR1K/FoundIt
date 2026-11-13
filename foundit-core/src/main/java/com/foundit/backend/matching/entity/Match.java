@@ -46,6 +46,12 @@ public class Match {
     @Column(name = "reviewed_at")
     private OffsetDateTime reviewedAt;
 
+    @Column(name = "lost_confirmed_at")
+    private OffsetDateTime lostConfirmedAt;
+
+    @Column(name = "found_confirmed_at")
+    private OffsetDateTime foundConfirmedAt;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;

@@ -13,6 +13,8 @@ public record MatchResponseDto(
         OffsetDateTime createdAt,
         OffsetDateTime reviewedAt,
         UUID reviewedById,
+        OffsetDateTime lostConfirmedAt,
+        OffsetDateTime foundConfirmedAt,
         ReportBriefDto lostReport,
         ReportBriefDto foundReport
 ) {
@@ -24,6 +26,8 @@ public record MatchResponseDto(
                 match.getCreatedAt(),
                 match.getReviewedAt(),
                 match.getReviewedBy() == null ? null : match.getReviewedBy().getId(),
+                match.getLostConfirmedAt(),
+                match.getFoundConfirmedAt(),
                 ReportBriefDto.from(match.getLostReport()),
                 ReportBriefDto.from(match.getFoundReport())
         );

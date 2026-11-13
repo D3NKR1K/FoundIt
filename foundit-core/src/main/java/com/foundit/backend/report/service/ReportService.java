@@ -63,17 +63,19 @@ public class ReportService {
                 .keywords(keywordService.resolveKeywords(request.keywords()))
                 .build();
 
-            Report savedReport = reportRepository.save(report);
+        Report savedReport = reportRepository.save(report);
         log.info("Заявка успешно сохранена. Report ID: {}", savedReport.getId());
 
         ReportKind oppositeKind = (report.getKind() == ReportKind.Lost)
                 ? ReportKind.Found
                 : ReportKind.Lost;
 
-        List<Report> candidates = reportRepository.findAllByKindAndCategoryAndCity(
+        List<Report> candidates = reportRepository.findMatchCandidates(
                 oppositeKind,
                 report.getCategory(),
-                report.getCity()
+                report.getCity(),
+                ReportStatus.Open,
+                currentUser.getId()
         );
 
         log.debug("Найдено {} кандидатов для матчинга (Kind: {}, Category: '{}', City: '{}')",
@@ -126,12 +128,6 @@ public class ReportService {
                 UUID candidateId = UUID.fromString(result.getCandidateReportId());
 
                 Report candidateReport = candidateMap.get(candidateId);
-
-//                Report candidateReport = reportRepository.findById(UUID.fromString(result.getCandidateReportId()))
-//                        .orElseThrow(() -> {
-//                            log.error("Кандидат из gRPC не найден в БД. Candidate ID: {}", result.getCandidateReportId());
-//                            return new NotFoundException("Заявка кандидата не найдена");
-//                        });
 
                 Report lostReport = savedReport.getKind() == ReportKind.Lost ? savedReport : candidateReport;
                 Report foundReport = savedReport.getKind() == ReportKind.Found ? savedReport : candidateReport;
