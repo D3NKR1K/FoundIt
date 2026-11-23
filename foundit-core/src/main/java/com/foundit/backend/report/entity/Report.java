@@ -69,11 +69,12 @@ public class Report {
     @Column(nullable = false)
     private OffsetDateTime occurredAt;
 
+    @Builder.Default
     @Setter
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false, columnDefinition = "report_status")
-    private ReportStatus status;
+    private ReportStatus status = ReportStatus.Open;
 
     @CreationTimestamp
     @Column(nullable = false, updatable = false)

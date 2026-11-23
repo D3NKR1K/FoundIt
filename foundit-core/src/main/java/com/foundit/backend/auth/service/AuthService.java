@@ -47,7 +47,6 @@ public class AuthService {
                 .email(request.email())
                 .passwordHash(passwordEncoder.encode(request.password()))
                 .displayName(request.displayName())
-                .createdAt(OffsetDateTime.now())
                 .build();
 
         userRepository.save(user);

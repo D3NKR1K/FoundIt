@@ -5,7 +5,6 @@ import com.foundit.backend.exception.*;
 import com.foundit.backend.keyword.entity.Keyword;
 import com.foundit.backend.keyword.service.KeywordService;
 import com.foundit.backend.matching.entity.Match;
-import com.foundit.backend.matching.entity.MatchStatus;
 import com.foundit.backend.matching.grpc.MatchRequest;
 import com.foundit.backend.matching.grpc.MatchResult;
 import com.foundit.backend.matching.grpc.MatchingGrpcClient;
@@ -59,7 +58,6 @@ public class ReportService {
                 .city(request.city())
                 .location(request.location())
                 .occurredAt(request.occurredAt())
-                .status(ReportStatus.Open)
                 .keywords(keywordService.resolveKeywords(request.keywords()))
                 .build();
 
@@ -136,7 +134,6 @@ public class ReportService {
                         .lostReport(lostReport)
                         .foundReport(foundReport)
                         .score(result.getScore())
-                        .status(MatchStatus.Pending)
                         .build();
 
                 matchRepository.save(match);

@@ -34,10 +34,11 @@ public class Match {
     @Column(nullable = false)
     private Integer score;
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false)
-    private MatchStatus status;
+    private MatchStatus status = MatchStatus.Pending;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reviewed_by")
