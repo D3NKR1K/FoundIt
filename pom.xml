@@ -16,9 +16,11 @@
 	<packaging>pom</packaging>
 
 	<modules>
+		<module>foundit-events</module>
 		<module>foundit-proto</module>
 		<module>foundit-core</module>
 		<module>match-service</module>
+		<module>notification-service</module>
 	</modules>
 
 	<properties>
