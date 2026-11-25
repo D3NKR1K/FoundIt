@@ -21,7 +21,8 @@
 		<module>foundit-core</module>
 		<module>match-service</module>
 		<module>notification-service</module>
-	</modules>
+        <module>notification-client</module>
+    </modules>
 
 	<properties>
 		<java.version>21</java.version>
