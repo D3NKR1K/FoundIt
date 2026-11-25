@@ -76,7 +76,7 @@ public class ReportService {
                 currentUser.getId()
         );
 
-        log.debug("Найдено {} кандидатов для матчинга (Kind: {}, Category: '{}', City: '{}')",
+        log.info("Найдено {} кандидатов для матчинга (Kind: {}, Category: '{}', City: '{}')",
                 candidates.size(), oppositeKind, report.getCategory(), report.getCity());
 
         if (!candidates.isEmpty()) {
@@ -109,8 +109,7 @@ public class ReportService {
                 requestBuilder.addCandidateReports(candidateBuilder.build());
             }
 
-            log.debug("Вызов gRPC матчинга для Report ID: {} с {} кандидатами",
-                    savedReport.getId(), candidates.size());
+            log.info("Вызов gRPC матчинга для Report ID: {} с {} кандидатами", savedReport.getId(), candidates.size());
 
             List<MatchResult> matches;
             try {
@@ -137,11 +136,11 @@ public class ReportService {
                         .build();
 
                 matchRepository.save(match);
-                log.debug("Создано совпадение. LostReport ID: {}, FoundReport ID: {}, Score: {}",
+                log.info("Создано совпадение. LostReport ID: {}, FoundReport ID: {}, Score: {}",
                         lostReport.getId(), foundReport.getId(), result.getScore());
             }
         } else {
-            log.debug("Кандидатов для матчинга не найдено, gRPC не вызывается. Report ID: {}", savedReport.getId());
+            log.info("Кандидатов для матчинга не найдено, gRPC не вызывается. Report ID: {}", savedReport.getId());
         }
 
         return toResponse(savedReport);
@@ -149,13 +148,13 @@ public class ReportService {
 
     @Transactional(readOnly = true)
     public PageResponseDto<ReportResponseDto> getMyReports(User currentUser, Pageable pageable) {
-        log.debug("Запрос списка заявок пользователя. User ID: {}, Page: {}, Size: {}",
+        log.info("Запрос списка заявок пользователя. User ID: {}, Page: {}, Size: {}",
                 currentUser.getId(), pageable.getPageNumber(), pageable.getPageSize());
 
         UUID userId = currentUser.getId();
         Page<Report> page = reportRepository.findByAuthor_Id(userId, pageable);
 
-        log.debug("Найдено {} заявок для User ID: {} (всего элементов: {})",
+        log.info("Найдено {} заявок для User ID: {} (всего элементов: {})",
                 page.getNumberOfElements(), userId, page.getTotalElements());
 
         return PageResponseDto.of(page.map(this::toResponse));
@@ -185,12 +184,12 @@ public class ReportService {
                 throw new InvalidQueryParameterException("Название должно быть от 1 до 50 символов");
             }
             report.setTitle(newTitle.trim());
-            log.debug("Обновлено поле title для Report ID: {} -> '{}'", id, newTitle);
+            log.info("Обновлено поле title для Report ID: {} -> '{}'", id, newTitle);
         }
 
         if (request.description() != null) {
             report.setDescription(request.description().asString());
-            log.debug("Обновлено поле description для Report ID: {}", id);
+            log.info("Обновлено поле description для Report ID: {}", id);
         }
 
         if (request.category() != null && !request.category().isNull()) {
@@ -199,7 +198,7 @@ public class ReportService {
                 throw new InvalidQueryParameterException("Категория должна быть от 1 до 50 символов");
             }
             report.setCategory(newCategory.trim());
-            log.debug("Обновлено поле category для Report ID: {} -> '{}'", id, newCategory);
+            log.info("Обновлено поле category для Report ID: {} -> '{}'", id, newCategory);
         }
 
         if (request.city() != null && !request.city().isNull()) {
@@ -208,7 +207,7 @@ public class ReportService {
                 throw new InvalidQueryParameterException("Название города должно быть от 1 до 120 символов");
             }
             report.setCity(newCity.trim());
-            log.debug("Обновлено поле city для Report ID: {} -> '{}'", id, newCity);
+            log.info("Обновлено поле city для Report ID: {} -> '{}'", id, newCity);
         }
 
         if (request.location() != null && !request.location().isNull()) {
@@ -217,7 +216,7 @@ public class ReportService {
                 throw new InvalidQueryParameterException("Локация должна быть от 1 до 255 символов");
             }
             report.setLocation(newLocation.trim());
-            log.debug("Обновлено поле location для Report ID: {} -> '{}'", id, newLocation);
+            log.info("Обновлено поле location для Report ID: {} -> '{}'", id, newLocation);
         }
 
         if (request.occurredAt() != null) {
@@ -226,7 +225,7 @@ public class ReportService {
                 throw new InvalidQueryParameterException("Дата обнаружения должна быть в прошлом времени");
             }
             report.setOccurredAt(parsed);
-            log.debug("Обновлено поле occurredAt для Report ID: {} -> {}", id, parsed);
+            log.info("Обновлено поле occurredAt для Report ID: {} -> {}", id, parsed);
         }
 
         if (request.keywords() != null) {
@@ -236,7 +235,7 @@ public class ReportService {
                     request.keywords().asArray(),
                     mapper.getTypeFactory().constructCollectionType(List.class, String.class)
             )));
-            log.debug("Обновлено поле keywords для Report ID: {}", id);
+            log.info("Обновлено поле keywords для Report ID: {}", id);
         }
 
         Report saved = reportRepository.save(report);
