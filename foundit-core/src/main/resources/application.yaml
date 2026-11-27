@@ -17,6 +17,11 @@ spring:
         match-service:
           address: static://localhost:9090
           negotiation-type: plaintext
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
 
 jwt:
   secret: dev-ultra-mega-super-puper-hyper-secret

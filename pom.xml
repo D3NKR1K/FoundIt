@@ -16,10 +16,13 @@
 	<packaging>pom</packaging>
 
 	<modules>
+		<module>foundit-events</module>
 		<module>foundit-proto</module>
 		<module>foundit-core</module>
 		<module>match-service</module>
-	</modules>
+		<module>notification-service</module>
+        <module>notification-client</module>
+    </modules>
 
 	<properties>
 		<java.version>21</java.version>

@@ -10,8 +10,11 @@ import com.foundit.backend.notification.entity.Notification;
 import com.foundit.backend.notification.repository.NotificationRepository;
 import com.foundit.backend.user.entity.User;
 import com.foundit.backend.user.repository.UserRepository;
+import com.foundit.events.NotificationEvent;
+import com.foundit.events.NotificationEventType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -24,20 +27,23 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class NotificationService {
 
+    private final ApplicationEventPublisher eventPublisher;
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
 
-    private void send(User recipient, Match match, String message) {
+    private void send(User recipient, Match match, String message, NotificationEventType type) {
         notificationRepository.save(Notification.builder()
                 .recipient(recipient).match(match).message(message).build());
         log.info("Уведомление для User ID {} по матчу {}", recipient.getId(), match.getId());
+        eventPublisher.publishEvent(NotificationEvent.of(
+                type, recipient.getId(), recipient.getUsername(), match.getId(), message));
     }
 
     @Transactional
     public void createClosureRequestedNotification(Match match, User recipient, User initiator) {
         send(recipient, match, String.format(
                 "%s подтвердил(а) передачу вещи. Подтвердите закрытие заявки, если всё прошло успешно.",
-                initiator.getUsername()));
+                initiator.getUsername()), NotificationEventType.CLOSURE_REQUESTED);
     }
 
     @Transactional
@@ -45,58 +51,22 @@ public class NotificationService {
         String msg = "Обе стороны подтвердили передачу вещи. Заявки закрыты.";
         User lost = match.getLostReport().getAuthor();
         User found = match.getFoundReport().getAuthor();
-        send(lost, match, msg);
-        if (!lost.getId().equals(found.getId())) send(found, match, msg);
+        send(lost, match, msg, NotificationEventType.CLOSURE_COMPLETED);
+        if (!lost.getId().equals(found.getId()))
+            send(found, match, msg, NotificationEventType.CLOSURE_COMPLETED);
     }
 
     @Transactional
     public void createMatchNotification(Match match) {
         User lostUser = match.getLostReport().getAuthor();
         User foundUser = match.getFoundReport().getAuthor();
+        String template = "У вашей заявки есть подтвержденное совпадение! Свяжитесь с %s для обсуждения деталей встречи.";
 
-        String lostMessage = String.format(
-                "У вашей заявки есть подтвержденное совпадение! Свяжитесь с %s для обсуждения деталей встречи.",
-                foundUser.getUsername()
-        );
-
-        Notification lostNotification = Notification.builder()
-                .recipient(lostUser)
-                .match(match)
-                .message(lostMessage)
-                .build();
-
-        Notification notificationToLost = notificationRepository.save(lostNotification);
-
-        log.info("Создано уведомление [id={}] для пользователя [id={}, username={}] по матчу [id={}]. Текст: \"{}\"",
-                notificationToLost.getId(),
-                lostUser.getId(),
-                lostUser.getUsername(),
-                match.getId(),
-                lostMessage
-        );
-
+        send(lostUser, match, String.format(template, foundUser.getUsername()),
+                NotificationEventType.MATCH_CONFIRMED);
         if (!foundUser.getId().equals(lostUser.getId())) {
-            String foundMessage = String.format(
-                    "У вашей заявки есть подтвержденное совпадение! Свяжитесь с %s для обсуждения деталей встречи.",
-                    lostUser.getUsername()
-            );
-            Notification foundNotification = Notification.builder()
-                    .recipient(foundUser)
-                    .match(match)
-                    .message(foundMessage)
-                    .build();
-
-            Notification notificationToFound = notificationRepository.save(foundNotification);
-
-            log.info("Создано уведомление [id={}] для пользователя [id={}, username={}] по матчу [id={}]. Текст: \"{}\"",
-                    notificationToFound.getId(),
-                    foundUser.getId(),
-                    foundUser.getUsername(),
-                    match.getId(),
-                    foundMessage
-            );
-        } else {
-            log.debug("Автор lostReport и foundReport — один и тот же пользователь [id={}]. Второе уведомление не создается.", lostUser.getId());
+            send(foundUser, match, String.format(template, lostUser.getUsername()),
+                    NotificationEventType.MATCH_CONFIRMED);
         }
     }
 
