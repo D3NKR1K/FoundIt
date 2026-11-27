@@ -100,6 +100,10 @@ public class MatchService {
             throw new ForbiddenException("Вы не участник этого совпадения");
         }
 
+        if ((isLostAuthor && match.getLostConfirmedAt() != null) || (isFoundAuthor && match.getFoundConfirmedAt() != null)) {
+            throw new ConflictException("Данная заявка уже закрыта с вашей стороны");
+        }
+
         OffsetDateTime now = OffsetDateTime.now();
         if (isLostAuthor && match.getLostConfirmedAt() == null) match.setLostConfirmedAt(now);
         if (isFoundAuthor && match.getFoundConfirmedAt() == null) match.setFoundConfirmedAt(now);
