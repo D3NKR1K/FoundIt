@@ -88,6 +88,10 @@ public class MatchService {
             throw new ConflictException("Закрытие доступно только для подтверждённых совпадений");
         }
 
+        if (match.getLostReport().getStatus() != ReportStatus.Matched || match.getFoundReport().getStatus() != ReportStatus.Matched) {
+            throw new ConflictException("Закрытие доступно только для заявок со статусом Matched");
+        }
+
         Report lost = match.getLostReport();
         Report found = match.getFoundReport();
         boolean isLostAuthor = lost.getAuthor().getId().equals(user.getId());
