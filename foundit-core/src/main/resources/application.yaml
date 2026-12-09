@@ -2,9 +2,9 @@ spring:
   application:
     name: backend
   datasource:
-    url: jdbc:postgresql://localhost:5433/foundit
-    username: foundit
-    password: foundit
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/foundit}
+    username: ${DB_USERNAME:foundit}
+    password: ${DB_PASSWORD:foundit}
   jpa:
     hibernate:
       ddl-auto: validate
@@ -15,7 +15,7 @@ spring:
     client:
       channels:
         match-service:
-          address: static://localhost:9090
+          address: ${MATCH_SERVICE_ADDRESS:static://localhost:9090}
           negotiation-type: plaintext
   rabbitmq:
     host: localhost
@@ -24,6 +24,6 @@ spring:
     password: guest
 
 jwt:
-  secret: dev-ultra-mega-super-puper-hyper-secret
+  secret: ${JWT_SECRET:dev-ultra-mega-super-puper-hyper-secret}
   access-token-expiration: 9000000        # 150 минут
   refresh-token-expiration: 604800000    # 7 дней
