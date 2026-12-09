@@ -79,6 +79,8 @@ services:
       - "8081:8081"
     environment:
       SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: foundit
+      SPRING_RABBITMQ_PASSWORD: foundit
       JWT_SECRET: dev-ultra-mega-super-puper-hyper-secret
     depends_on:
       rabbitmq:
