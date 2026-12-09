@@ -22,6 +22,6 @@ public class OpenApiConfig {
         return new OpenAPI()
                 .addSecurityItem(new SecurityRequirement().addList("Bearer Authentication"))
                 .components(new Components().addSecuritySchemes("Bearer Authentication", createAPIKeyScheme()))
-                .info(new Info().title("FloWe API").version("1.0"));
+                .info(new Info().title("Foundit API").version("1.0"));
     }
 }
