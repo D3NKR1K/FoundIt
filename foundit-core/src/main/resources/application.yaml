@@ -18,12 +18,12 @@ spring:
           address: ${MATCH_SERVICE_ADDRESS:static://localhost:9090}
           negotiation-type: plaintext
   rabbitmq:
-    host: localhost
-    port: 5672
-    username: guest
-    password: guest
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
 
 jwt:
   secret: ${JWT_SECRET:dev-ultra-mega-super-puper-hyper-secret}
-  access-token-expiration: 9000000        # 150 минут
-  refresh-token-expiration: 604800000    # 7 дней
+  access-token-expiration: ${JWT_ACCESS_EXPIRATION:9000000}        # 150 минут
+  refresh-token-expiration: ${JWT_REFRESH_EXPIRATION:604800000}    # 7 дней
