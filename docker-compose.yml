@@ -25,11 +25,11 @@ services:
     image: rabbitmq:3-management
     container_name: foundit-rabbitmq
     ports:
-      - "5672:5672"     # AMQP
-      - "15672:15672"   # веб-интерфейс
+      - "5672:5672"
+      - "15672:15672"
     environment:
-      RABBITMQ_DEFAULT_USER: guest
-      RABBITMQ_DEFAULT_PASS: guest
+      RABBITMQ_DEFAULT_USER: foundit
+      RABBITMQ_DEFAULT_PASS: foundit
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     healthcheck:
@@ -37,6 +37,54 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  match-service:
+    build:
+      context: .
+      args:
+        MODULE: match-service
+    expose:
+      - "9090"
+
+  foundit-core:
+    build:
+      context: .
+      args:
+        MODULE: foundit-core
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/foundit
+      DB_USERNAME: foundit
+      DB_PASSWORD: foundit
+      MATCH_SERVICE_ADDRESS: static://match-service:9090
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: foundit
+      SPRING_RABBITMQ_PASSWORD: foundit
+      JWT_SECRET: dev-ultra-mega-super-puper-hyper-secret
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      match-service:
+        condition: service_started
+
+  notification-service:
+    build:
+      context: .
+      args:
+        MODULE: notification-service
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: foundit
+      SPRING_RABBITMQ_PASSWORD: foundit
+      JWT_SECRET: dev-ultra-mega-super-puper-hyper-secret
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
 
 volumes:
   foundit_postgres_data:
