@@ -33,16 +33,32 @@ public class NotificationListener {
             return;
         }
 
-        String json = objectMapper.writeValueAsString(event);
-        for (WebSocketSession s : sessions) {
-            try {
-                synchronized (s) {
-                    s.sendMessage(new TextMessage(json));
+        TextMessage message;
+        try {
+            message = new TextMessage(objectMapper.writeValueAsString(event));
+        } catch (Exception e) {
+            log.error("[WS] Ошибка сериализации события {}: {}", event.eventId(), e.getMessage());
+            return;
+        }
+
+        for (WebSocketSession session : sessions) {
+            sendToSession(event.recipientUsername(), session, message);
+        }
+    }
+
+    private void sendToSession(String username, WebSocketSession session, TextMessage message) {
+        try {
+            synchronized (session) {
+                if (!session.isOpen()) {
+                    registry.remove(username, session);
+                    return;
                 }
-                log.info("[WS] Отправлено {} (session {})", event.recipientUsername(), s.getId());
-            } catch (IOException e) {
-                log.warn("[WS] Ошибка отправки (session {}): {}", s.getId(), e.getMessage());
+                session.sendMessage(message);
             }
+            log.info("[WS] Отправлено {} (session {})", username, session.getId());
+        } catch (IOException | IllegalStateException e) {
+            log.warn("[WS] Ошибка отправки (session {}): {}", session.getId(), e.getMessage());
+            registry.remove(username, session);
         }
     }
 }
