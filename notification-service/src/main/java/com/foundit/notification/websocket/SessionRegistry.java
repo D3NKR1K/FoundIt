@@ -11,16 +11,21 @@ import java.util.concurrent.ConcurrentHashMap;
 public class SessionRegistry {
     private final Map<String, Set<WebSocketSession>> sessions = new ConcurrentHashMap<>();
 
-    public void add(String username, WebSocketSession s) {
-        sessions.computeIfAbsent(username, k -> ConcurrentHashMap.newKeySet()).add(s);
+    public void add(String username, WebSocketSession session) {
+        sessions.compute(username, (key, set) -> {
+            if (set == null) {
+                set = ConcurrentHashMap.newKeySet();
+            }
+            set.add(session);
+            return set;
+        });
     }
 
-    public void remove(String username, WebSocketSession s) {
-        Set<WebSocketSession> set = sessions.get(username);
-        if (set != null) {
-            set.remove(s);
-            if (set.isEmpty()) sessions.remove(username);
-        }
+    public void remove(String username, WebSocketSession session) {
+        sessions.computeIfPresent(username, (key, set) -> {
+            set.remove(session);
+            return set;
+        });
     }
 
     public Set<WebSocketSession> get(String username) {
