@@ -1,6 +1,6 @@
 package com.foundit.match;
 
-import com.foundit.backend.matching.grpc.*;
+import com.foundit.core.matching.grpc.*;
 import com.google.protobuf.Timestamp;
 import io.grpc.stub.StreamObserver;
 import org.junit.jupiter.api.BeforeEach;
