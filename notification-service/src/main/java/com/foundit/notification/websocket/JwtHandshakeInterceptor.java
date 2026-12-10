@@ -1,6 +1,7 @@
 package com.foundit.notification.websocket;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import lombok.extern.slf4j.Slf4j;
@@ -32,16 +33,34 @@ public class JwtHandshakeInterceptor implements HandshakeInterceptor {
                                    WebSocketHandler handler, Map<String, Object> attributes) {
         String token = UriComponentsBuilder.fromUri(request.getURI())
                 .build().getQueryParams().getFirst("token");
+
+        if (token == null || token.isBlank()) {
+            log.warn("[WS] Отклонено подключение: отсутствует токен");
+            response.setStatusCode(HttpStatus.UNAUTHORIZED);
+            return false;
+        }
+
         try {
             Claims claims = Jwts.parser().verifyWith(key).build()
                     .parseSignedClaims(token).getPayload();
+
             if (!"access".equals(claims.get("type", String.class))) {
-                throw new IllegalArgumentException("not an access token");
+                log.warn("[WS] Отклонено подключение: передан не access-токен");
+                response.setStatusCode(HttpStatus.UNAUTHORIZED);
+                return false;
             }
-            attributes.put("username", claims.getSubject());
+
+            String username = claims.getSubject();
+            if (username == null || username.isBlank()) {
+                log.warn("[WS] Отклонено подключение: пустой subject в токене");
+                response.setStatusCode(HttpStatus.UNAUTHORIZED);
+                return false;
+            }
+
+            attributes.put("username", username);
             return true;
-        } catch (Exception e) {
-            log.warn("[WS] Отклонено подключение: {}", e.getMessage());
+        } catch (JwtException e) {
+            log.warn("[WS] Отклонено подключение: невалидный токен ({})", e.getMessage());
             response.setStatusCode(HttpStatus.UNAUTHORIZED);
             return false;
         }
@@ -49,5 +68,6 @@ public class JwtHandshakeInterceptor implements HandshakeInterceptor {
 
     @Override
     public void afterHandshake(ServerHttpRequest request, ServerHttpResponse response,
-                               WebSocketHandler handler, Exception exception) {}
+                               WebSocketHandler handler, Exception exception) {
+    }
 }

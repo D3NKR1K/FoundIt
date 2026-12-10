@@ -12,7 +12,7 @@ import org.springframework.web.socket.WebSocketSession;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
-import java.util.Set;
+import java.util.Collection;
 
 @Slf4j
 @Component
@@ -27,22 +27,36 @@ public class NotificationListener {
         log.info("[RabbitMQ] Получено событие {} ({}) для {}",
                 event.eventId(), event.type(), event.recipientUsername());
 
-        Set<WebSocketSession> sessions = registry.get(event.recipientUsername());
+        Collection<WebSocketSession> sessions = registry.get(event.recipientUsername());
         if (sessions.isEmpty()) {
             log.info("[WS] Получатель {} офлайн, уведомление не доставлено", event.recipientUsername());
             return;
         }
 
-        String json = objectMapper.writeValueAsString(event);
-        for (WebSocketSession s : sessions) {
-            try {
-                synchronized (s) {
-                    s.sendMessage(new TextMessage(json));
-                }
-                log.info("[WS] Отправлено {} (session {})", event.recipientUsername(), s.getId());
-            } catch (IOException e) {
-                log.warn("[WS] Ошибка отправки (session {}): {}", s.getId(), e.getMessage());
+        TextMessage message;
+        try {
+            message = new TextMessage(objectMapper.writeValueAsString(event));
+        } catch (Exception e) {
+            log.error("[WS] Ошибка сериализации события {}: {}", event.eventId(), e.getMessage());
+            return;
+        }
+
+        for (WebSocketSession session : sessions) {
+            sendToSession(event.recipientUsername(), session, message);
+        }
+    }
+
+    private void sendToSession(String username, WebSocketSession session, TextMessage message) {
+        try {
+            if (!session.isOpen()) {
+                registry.remove(username, session);
+                return;
             }
+            session.sendMessage(message);
+            log.info("[WS] Отправлено {} (session {})", username, session.getId());
+        } catch (IOException | IllegalStateException e) {
+            log.warn("[WS] Ошибка отправки (session {}): {}", session.getId(), e.getMessage());
+            registry.remove(username, session);
         }
     }
 }
