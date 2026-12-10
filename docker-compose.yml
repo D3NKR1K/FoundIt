@@ -3,20 +3,16 @@ services:
     image: postgres:17-alpine
     container_name: foundit-postgres
     restart: unless-stopped
-
     environment:
-      POSTGRES_DB: foundit
-      POSTGRES_USER: foundit
-      POSTGRES_PASSWORD: foundit
-
+      POSTGRES_DB: ${POSTGRES_DB:-foundit}
+      POSTGRES_USER: ${POSTGRES_USER:-foundit}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-foundit}
     ports:
       - "5433:5432"
-
     volumes:
       - foundit_postgres_data:/var/lib/postgresql/data
-
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U foundit -d foundit"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-foundit} -d ${POSTGRES_DB:-foundit}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -24,16 +20,17 @@ services:
   rabbitmq:
     image: rabbitmq:3-management
     container_name: foundit-rabbitmq
+    restart: unless-stopped
     ports:
       - "5672:5672"
       - "15672:15672"
     environment:
-      RABBITMQ_DEFAULT_USER: foundit
-      RABBITMQ_DEFAULT_PASS: foundit
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-foundit}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-foundit}
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     healthcheck:
-      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -43,6 +40,7 @@ services:
       context: .
       args:
         MODULE: match-service
+    restart: unless-stopped
     expose:
       - "9090"
 
@@ -51,17 +49,18 @@ services:
       context: .
       args:
         MODULE: foundit-core
+    restart: unless-stopped
     ports:
       - "8080:8080"
     environment:
-      DB_URL: jdbc:postgresql://postgres:5432/foundit
-      DB_USERNAME: foundit
-      DB_PASSWORD: foundit
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-foundit}
+      DB_USERNAME: ${POSTGRES_USER:-foundit}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-foundit}
       MATCH_SERVICE_ADDRESS: static://match-service:9090
       SPRING_RABBITMQ_HOST: rabbitmq
-      SPRING_RABBITMQ_USERNAME: foundit
-      SPRING_RABBITMQ_PASSWORD: foundit
-      JWT_SECRET: dev-ultra-mega-super-puper-hyper-secret
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:-foundit}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-foundit}
+      JWT_SECRET: ${JWT_SECRET:-dev-ultra-mega-super-puper-hyper-secret}
     depends_on:
       postgres:
         condition: service_healthy
@@ -75,13 +74,14 @@ services:
       context: .
       args:
         MODULE: notification-service
+    restart: unless-stopped
     ports:
       - "8081:8081"
     environment:
       SPRING_RABBITMQ_HOST: rabbitmq
-      SPRING_RABBITMQ_USERNAME: foundit
-      SPRING_RABBITMQ_PASSWORD: foundit
-      JWT_SECRET: dev-ultra-mega-super-puper-hyper-secret
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:-foundit}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-foundit}
+      JWT_SECRET: ${JWT_SECRET:-dev-ultra-mega-super-puper-hyper-secret}
     depends_on:
       rabbitmq:
         condition: service_healthy
